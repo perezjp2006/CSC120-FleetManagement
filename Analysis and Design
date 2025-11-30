@@ -1,0 +1,138 @@
+Object Oriented Analysis and Design
+Created by Joshua Perez
+Date: 11/17/2025
+
+Analysis:
+
+    Domains:
+        Coconut Grove Sailing Club
+        Fleet of boats
+        Individual boat (sailing or power)
+        Fleet Management System (the program)
+        Commodore's spending policy
+
+    Function points:
+        Load fleet data from a CSV text file (initial run)
+        Load fleet data from a serialized database file (normal run)
+        Save fleet data to a serialized database file on exit
+        Print the boat inventory and totals
+        Add a new boat from a CSV-style line
+        Remove a boat by name (case-insensitive)
+        Request permission to spend on a boat
+            - Approve expense (if total <= purchase price)
+            - Deny expense (if total would exceed purchase price)
+        Handle invalid menu options
+        Handle attempts to remove / spend on a non-existent boat
+
+    Scenarios:
+        User starts the program with CSV file name:
+            - Program loads boats from FleetData.csv
+            - Program shows menu
+            - User prints the fleet
+            - User adds a boat
+            - User removes a boat
+            - User records expenses on boats
+            - Program exits and writes FleetData.db
+
+        User starts the program without arguments:
+            - Program loads boats from FleetData.db
+            - Program shows menu
+            - User prints the fleet
+            - User records more expenses
+            - Program exits and rewrites FleetData.db
+
+        User enters an invalid menu option:
+            - Program prints "Invalid menu option, try again"
+            - Prompts again
+
+        User tries to remove a missing boat:
+            - Program prints "Cannot find boat NAME"
+
+        User tries to spend on a missing boat:
+            - Program prints "Cannot find boat NAME"
+
+        User spends within the limit:
+            - Program updates boat expenses
+            - Program prints "Expense authorized, $TOTAL spent."
+
+        User spends beyond the limit:
+            - Program does not update boat
+            - Program prints "Expense not permitted, only $X.XX left to spend."
+
+
+Design:
+    Classes:
+        BoatType
+        Boat
+        FleetManagement  (contains main method)
+
+    Data:
+        BoatType
+            SAILING
+            POWER
+
+        Boat
+            type          : BoatType
+            name          : String
+            year          : int
+            makeModel     : String
+            lengthFeet    : int
+            purchasePrice : double
+            expenses      : double
+
+        FleetManagement
+            INPUT         : Scanner (keyboard)
+            DB_FILENAME   : String (constant, "FleetData.db")
+            EPSILON       : double (constant, small tolerance)
+
+    Methods:
+        Boat
+            Constructors
+                Boat(BoatType, String, int, String, int, double, double)
+            Accessors
+                getType()
+                getName()
+                getYear()
+                getMakeModel()
+                getLengthFeet()
+                getPurchasePrice()
+                getExpenses()
+            Mutators
+                addExpense(double)
+            Other
+                getRemainingAllowance()
+                toString()
+
+        BoatType
+            Enumeration values SAILING and POWER
+
+        FleetManagement
+            main(String[] args)
+                Overall control and menu loop
+
+            loadFleetFromCsv(String filename, List<Boat> fleet)
+                Read CSV file and populate fleet
+
+            loadFleetFromDb(List<Boat> fleet)
+                Read serialized FleetData.db file
+
+            saveFleetToDb(List<Boat> fleet)
+                Write serialized FleetData.db file
+
+            parseBoatCsvLine(String csvLine)
+                Convert a CSV line into a Boat
+
+            printFleet(List<Boat> fleet)
+                Print each boat and totals
+
+            addBoat(List<Boat> fleet)
+                Read CSV-style line from keyboard and add a boat
+
+            removeBoat(List<Boat> fleet)
+                Ask for name and remove matching boat (case-insensitive)
+
+            expenseBoat(List<Boat> fleet)
+                Ask for name and amount, apply Commodore's policy
+
+            findBoatByName(List<Boat> fleet, String boatName)
+                Case-insensitive exact-name search, return index or -1
